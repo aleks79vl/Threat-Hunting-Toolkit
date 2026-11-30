@@ -10,7 +10,7 @@ Network traffic analysis uses TShark to extract structured telemetry from PCAP/P
 
 **Latest tagged release:** v3.7.0
 **Development status:** Active development
-**Automated tests:** 1,401 passed, 1 skipped (November 27, 2026)
+**Automated tests:** 1,417 passed (November 30, 2026)
 
 ---
 
@@ -82,7 +82,7 @@ src/
 
 **Latest tagged release:** `v3.7.0` — July 23, 2026
 **Current development:** Unreleased
-**Automated tests:** 1,401 passed, 1 skipped (November 27, 2026)
+**Automated tests:** 1,417 passed (November 30, 2026)
 
 Threat Hunting Toolkit is under active development. The current development branch includes improvements introduced after the v3.7.0 release.
 
@@ -121,9 +121,16 @@ Development since v3.7.0 includes:
 - Removal of `raw_event` fields from exported report structures.
 - HTML escaping of dynamic report content.
 
+**Windows Event Semantics — CORE-09**
+- Corrected Windows Security Event 4732 classification using structured target-group SID validation.
+- Built-in Administrators membership changes are confirmed using `S-1-5-32-544`; ordinary groups and missing target SIDs do not generate critical Administrators findings.
+- Updated Event 4688 PowerShell detection to use the structured process name, including Windows path handling.
+- Ordinary PowerShell process creation is treated as an observation, not proof of malicious execution or system compromise.
+- Preserved backward compatibility with existing Windows CSV telemetry.
+
 **Quality Assurance**
 - Expanded unit and integration test coverage.
-- Latest full regression (November 27, 2026): **1,401 passed, 1 skipped**.
+- Latest full regression 1,417 passed (November 30, 2026).
 
 ### Verified Core Improvements
 
@@ -137,6 +144,7 @@ The following milestones have been completed and merged into the development bas
 - **CORE-06 — Unified Risk Scoring V1:** Deterministic, evidence-based scoring with provenance, without treating contextual hypotheses as confirmed facts.
 - **CORE-07 — Parser Hardening & Input Integrity:** Stronger validation and handling of malformed or unexpected telemetry.
 - **CORE-08 — IOC Matching:** Improvements to indicator matching correctness and normalization.
+- **CORE-09 — Windows Event Semantics:** Corrected Windows group membership and process creation classifications, improving evidence-based detection accuracy.
 
 ### Development Approach
 
@@ -196,6 +204,9 @@ Detection results depend on the available input data, configured policies, and i
 
 - Windows Security Event analysis.
 - Rule-based detection of suspicious Windows events.
+- **Event 4732 — Local Group Membership:** Validates the target group SID before identifying membership changes in the built-in Administrators group (`S-1-5-32-544`). Missing or nonmatching target SIDs do not trigger critical Administrators findings.
+- **Event 4688 — Process Creation:** Identifies PowerShell using the structured process name rather than free-text matching. Routine PowerShell process creation is recorded as a low-severity observation, not evidence of compromise.
+- **Telemetry limitations:** The legacy Windows CSV format remains supported. Reliable identification of Administrators membership changes requires `target_sid`; PowerShell identification requires a structured `process_name`.
 
 ### Linux Security
 
@@ -602,7 +613,7 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-The latest verified development baseline (November 27, 2026) completed with 1,401 passed and 1 skipped.
+The latest verified development baseline (November 30, 2026) completed with **1,417 tests passed** on Python 3.12.
 
 ### Installation Notes
 
@@ -698,9 +709,8 @@ python -m pytest -v --tb=short
 
 ### Verified Test Baseline
 
-**Current development baseline (November 27, 2026): 1,401 passed, 1 skipped.**
-
-The full regression suite was successfully executed on Python 3.12 against commit `d1bb802`, corresponding to `origin/main` after the CORE-08 merge.
+**Current development baseline (November 30, 2026): 1,417 passed.**
+The full regression suite was successfully executed on Python 3.12 against commit `62c8e2e`, corresponding to `origin/main` after the CORE-09 merge (PR #12).
 
 ### Test Coverage Areas
 
@@ -737,8 +747,8 @@ The following statistics reflect the verified development environment and the de
 |----------------------------|------------|
 | Latest Tagged Release      |   v3.7.0   |
 | Development Python Version |    3.12    |
-| Automated Tests            | 1,401                   |
-| Test Status                | 1,401 Passed / 1 Skipped |
+| Automated Tests            | 1,417                 |
+| Test Status                | 1,417 Passed |
 | Report Formats             | JSON, HTML |
 
 ### Default Dataset — Analysis Results

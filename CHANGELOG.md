@@ -14,7 +14,7 @@ The format is based on Keep a Changelog.
 - Extended HTTP request and response header ingestion for WAF/CDN telemetry.
 - Extended HTTP request and response header ingestion for API Gateway telemetry.
 - Added regression tests for the implemented HTTP header ingestion improvements.
-
+- Added regression coverage for Windows Security Events 4732 and 4688, including positive, negative, and CSV-to-detector scenarios.
 
 ### Changed
 
@@ -24,13 +24,20 @@ The format is based on Keep a Changelog.
 - Standardized Network and Linux pipeline results and formalized Physical Security fields in `ThreatReport`.
 - Reorganized the automated test suite into unit, integration, physical and fixture directories.
 - Retained legacy Apache web parsing and detections after a coverage audit confirmed that Web Infrastructure does not yet provide equivalent Apache SQLi/XSS coverage.
+- **CORE-09 — Windows Event Semantics:** Corrected Event 4732 classification using the target group SID (`S-1-5-32-544`) to identify the built-in Administrators group.
+- Prevented ordinary local-group membership changes and events without a confirmed target SID from generating critical Administrators findings.
+- Updated Event 4688 PowerShell detection to use the structured process name instead of free-text matching. Ordinary PowerShell process creation is now classified as a low-severity observation rather than automatically suspicious activity.
+- Extended Windows CSV parsing and `SecurityEvent` with optional `target_sid`, `member_sid`, and `process_name` fields while retaining legacy CSV compatibility.
+- Preserved historical MITRE ATT&CK mappings without automatically attributing an attack technique to routine PowerShell process creation.
 
 ### Verification
 
-- 777 automated tests passed in the latest verified Python 3.12 development baseline.
-- `python3 -m src.main` generated JSON and HTML reports successfully.
-- Default fixture dataset preserved 244 total findings and 17 critical findings.
-- `git diff --check` passed.
+- Previously verified: `python3 -m src.main` generated JSON and HTML reports successfully.
+- Previously verified default fixture dataset: 244 total findings, including 17 critical. These counts were not revalidated as part of CORE-09.
+- Full Python 3.12 regression: **1,417 passed** (November 30, 2026).
+- CORE-09: PR #12 merged into `main`, merge commit `62c8e2e`.
+- GitHub Actions: full regression PASS.
+- Post-merge validation on `main`: 1,417 passed; `git diff --check` clean.
 
 ---
 
