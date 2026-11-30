@@ -27,6 +27,9 @@ def parse_windows_events(file_path: str) -> list[SecurityEvent]:
                 hostname=row["computer"],
                 username=row["username"],
                 raw_event=raw_event,
+                target_sid=(row.get("target_sid") or "").strip() or None,
+                member_sid=(row.get("member_sid") or "").strip() or None,
+                process_name=process_name.strip() or None,
             )
 
             events.append(event)

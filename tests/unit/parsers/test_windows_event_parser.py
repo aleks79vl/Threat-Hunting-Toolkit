@@ -69,3 +69,52 @@ def test_audit_log_cleared_event():
 
     assert event.event_type == "1102"
     assert event.raw_event == "Audit log cleared: wevtutil.exe"
+
+
+def test_parser_preserves_4732_target_and_member_sid(tmp_path):
+    csv_file = tmp_path / "windows_4732.csv"
+
+    csv_file.write_text(
+        "timestamp,event_id,computer,username,src_ip,"
+        "logon_type,process_name,message,target_sid,member_sid\n"
+        "2026-07-16T10:00:00Z,4732,WIN-DC01,administrator,"
+        "192.168.1.20,0,net.exe,Member added to local group,"
+        "S-1-5-32-544,S-1-5-21-111-222-333-1105\n",
+        encoding="utf-8",
+    )
+
+    events = parse_windows_events(str(csv_file))
+
+    assert len(events) == 1
+
+    event = events[0]
+
+    assert event.event_type == "4732"
+    assert event.target_sid == "S-1-5-32-544"
+    assert event.member_sid == "S-1-5-21-111-222-333-1105"
+    assert event.raw_event == (
+        "Member added to local group: net.exe"
+    )
+
+
+def test_parser_preserves_4688_process_name(tmp_path):
+    csv_file = tmp_path / "windows_4688.csv"
+
+    csv_file.write_text(
+        "timestamp,event_id,computer,username,src_ip,"
+        "logon_type,process_name,message\n"
+        "2026-07-16T10:00:00Z,4688,WIN-DC01,"
+        "administrator,192.168.1.77,0,"
+        "powershell.exe,Process created\n",
+        encoding="utf-8",
+    )
+
+    events = parse_windows_events(str(csv_file))
+
+    assert len(events) == 1
+
+    event = events[0]
+
+    assert event.event_type == "4688"
+    assert event.process_name == "powershell.exe"
+    assert event.raw_event == "Process created: powershell.exe"

@@ -19,6 +19,10 @@ class SecurityEvent:
     observation_start: str | None = None
     observation_end: str | None = None
     observation_scope: str | None = None
+    target_sid: str | None = None
+    member_sid: str | None = None
+    process_name: str | None = None
+
 
     def to_dict(self) -> dict:
         return asdict(self)

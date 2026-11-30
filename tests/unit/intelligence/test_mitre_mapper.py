@@ -30,3 +30,13 @@ def test_unknown():
     mitre = get_mitre_mapping("Some Random Detection")
 
     assert mitre["technique"] == "Unknown"
+
+
+def test_observed_powershell_has_no_automatic_attack_mapping():
+    mitre = get_mitre_mapping(
+        "PowerShell Process Creation Observed"
+    )
+
+    assert mitre["technique"] == "Unknown"
+    assert mitre["name"] == "Unknown"
+    assert mitre["tactic"] == "Unknown"
