@@ -1,3 +1,5 @@
+from pathlib import PureWindowsPath
+
 from src.models.threat_finding import ThreatFinding
 from src.utils.event_utils import SecurityEvent
 from src.utils.event_time import normalize_event_time
@@ -62,13 +64,16 @@ def detect_windows_events(
             )
 
         elif event.event_type == "4732":
+            if event.target_sid != "S-1-5-32-544":
+                continue
+
             findings.append(
                 ThreatFinding(
                     title="User Added to Administrators Group",
                     severity="critical",
                     description=(
-                        f"User {event.username} was added "
-                        f"to a privileged group."
+                        "A member was added to the built-in "
+                        "Administrators group."
                     ),
                     source="Windows Event Detector",
                     ip=event.src_ip,
@@ -84,15 +89,18 @@ def detect_windows_events(
 
         elif (
             event.event_type == "4688"
-            and "powershell" in event.raw_event.lower()
-        ):
+            and event.process_name is not None
+            and PureWindowsPath(
+                event.process_name.strip().strip('"')
+            ).name.casefold() == "powershell.exe"
+            ):
             findings.append(
                 ThreatFinding(
-                    title="Suspicious PowerShell Process",
-                    severity="high",
+                    title="PowerShell Process Creation Observed",
+                    severity="low",
                     description=(
-                        f"PowerShell activity detected "
-                        f"for user {event.username}."
+                        "PowerShell process creation was observed. "
+                        "No malicious behavior is established by this event alone."
                     ),
                     source="Windows Event Detector",
                     ip=event.src_ip,

@@ -13,7 +13,7 @@ def test_detect_windows_events_returns_findings():
 
     findings = detect_windows_events(events)
 
-    assert len(findings) == 6
+    assert len(findings) == 5
 
 
 def test_detect_failed_logon():
@@ -42,14 +42,20 @@ def test_detect_user_created():
     )
 
 
-def test_detect_admin_group_change():
+def test_legacy_4732_without_target_sid_does_not_claim_administrators():
     events = parse_windows_events(
         "data/raw/windows/security_events.csv"
     )
 
+    assert any(
+        event.event_type == "4732"
+        and event.target_sid is None
+        for event in events
+    )
+
     findings = detect_windows_events(events)
 
-    assert any(
+    assert not any(
         finding.title == "User Added to Administrators Group"
         for finding in findings
     )
@@ -62,10 +68,14 @@ def test_detect_powershell_process():
 
     findings = detect_windows_events(events)
 
-    assert any(
-        finding.title == "Suspicious PowerShell Process"
+    powershell_findings = [
+        finding
         for finding in findings
-    )
+        if finding.title == "PowerShell Process Creation Observed"
+    ]
+
+    assert len(powershell_findings) == 1
+    assert powershell_findings[0].severity == "low"
 
 
 def test_detect_audit_log_cleared():
@@ -102,7 +112,7 @@ def test_detect_audit_log_cleared():
         (
             "4688",
             "Process created: powershell.exe",
-            "Suspicious PowerShell Process",
+            "PowerShell Process Creation Observed",
         ),
         (
             "1102",
@@ -126,7 +136,18 @@ def test_windows_detector_preserves_event_time(
         hostname="WIN-DC01",
         username="administrator",
         raw_event=raw_event,
+        target_sid=(
+            "S-1-5-32-544"
+            if event_id == "4732"
+            else None
+        ),
+        process_name=(
+            "powershell.exe"
+            if event_id == "4688"
+            else None
+        ),
     )
+
 
     findings = detect_windows_events([event])
 
@@ -221,7 +242,6 @@ def test_windows_detector_uses_configured_source_timezone():
         "2026-07-16T10:00:00.123456789+00:00"
     )
 
-    # Original SecurityEvent must remain unchanged.
     assert event.timestamp == (
         "2026-07-16 13:00:00.123456789"
     )
