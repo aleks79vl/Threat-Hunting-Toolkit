@@ -327,3 +327,104 @@ def test_traditional_pipeline_exposes_firewall_diagnostics(
         and finding.ip == "203.0.113.15"
         for finding in result.firewall_findings
     )
+
+
+def test_core10_nmap_e2e_preserves_independent_findings(tmp_path):
+    config = default_app_config()
+
+    nmap_file = tmp_path / "core10_nmap.xml"
+    nmap_file.write_text(
+        """
+<nmaprun scanner="nmap">
+    <host>
+        <address addr="192.0.2.77" addrtype="ipv4"/>
+        <ports>
+            <port protocol="tcp" portid="22">
+                <state state="open"/>
+            </port>
+            <port protocol="tcp" portid="445">
+                <state state="open"/>
+            </port>
+        </ports>
+    </host>
+    <host>
+        <address addr="192.168.1.10" addrtype="ipv4"/>
+        <ports>
+            <port protocol="tcp" portid="445">
+                <state state="open"/>
+            </port>
+        </ports>
+    </host>
+    <host>
+        <address addr="192.0.2.88" addrtype="ipv4"/>
+        <ports>
+            <port protocol="tcp" portid="8080">
+                <state state="open"/>
+            </port>
+        </ports>
+    </host>
+</nmaprun>
+""",
+        encoding="utf-8",
+    )
+
+    result = run_traditional_detection_pipeline(
+        nmap_file=str(nmap_file),
+        windows_events_file=config.windows_events_file,
+        firewall_file=config.firewall_file,
+        web_log_file=config.web_log_file,
+        whitelist_file=config.whitelist_file,
+        critical_ports_file=config.critical_ports_file,
+    )
+
+    findings = result.nmap_findings
+
+    assert len(findings) == 4
+
+    actual = {
+        (finding.ip, finding.port, finding.title)
+        for finding in findings
+    }
+
+    assert actual == {
+        (
+            "192.0.2.77",
+            22,
+            "Unknown host with exposed critical service",
+        ),
+        (
+            "192.0.2.77",
+            445,
+            "Unknown host with exposed critical service",
+        ),
+        (
+            "192.168.1.10",
+            445,
+            "Configured critical service observed",
+        ),
+        (
+            "192.0.2.88",
+            8080,
+            "Unknown host observed",
+        ),
+    }
+
+    assert all(
+        finding.first_seen is None
+        and finding.last_seen is None
+        and finding.observation_start is None
+        and finding.observation_end is None
+        for finding in findings
+    )
+
+    by_host_port = {
+        (finding.ip, finding.port): finding
+        for finding in findings
+    }
+
+    assert by_host_port[("192.0.2.77", 22)].severity == "critical"
+    assert by_host_port[("192.0.2.77", 445)].severity == "critical"
+
+    assert by_host_port[("192.168.1.10", 445)].severity == "critical"
+
+    assert by_host_port[("192.0.2.88", 8080)].severity == "high"
