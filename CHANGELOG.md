@@ -15,6 +15,8 @@ The format is based on Keep a Changelog.
 - Extended HTTP request and response header ingestion for API Gateway telemetry.
 - Added regression tests for the implemented HTTP header ingestion improvements.
 - Added regression coverage for Windows Security Events 4732 and 4688, including positive, negative, and CSV-to-detector scenarios.
+- Added CORE-10 Nmap correlation regression tests covering distinct critical ports, known/unknown hosts, repeated event references, and independent observation intervals.
+- Added an XML-to-finding integration test for preservation of independent Nmap findings.
 
 ### Changed
 
@@ -29,15 +31,26 @@ The format is based on Keep a Changelog.
 - Updated Event 4688 PowerShell detection to use the structured process name instead of free-text matching. Ordinary PowerShell process creation is now classified as a low-severity observation rather than automatically suspicious activity.
 - Extended Windows CSV parsing and `SecurityEvent` with optional `target_sid`, `member_sid`, and `process_name` fields while retaining legacy CSV compatibility.
 - Preserved historical MITRE ATT&CK mappings without automatically attributing an attack technique to routine PowerShell process creation.
+- **CORE-10 — Nmap Correlation Correctness:** Fixed loss of multiple critical ports on the same host.
+- Preserved standalone findings for configured critical services on known hosts and observations of unknown hosts.
+- Preserved separate Nmap observations without deduplicating distinct SecurityEvent objects by field values.
+- Restricted duplicate suppression to repeated references to the same event object within a pipeline execution.
+- Preserved valid observation intervals without assigning unsupported exact event timestamps.
+- Retained existing severity semantics for correlated unknown-host findings.
 
 ### Verification
 
 - Previously verified: `python3 -m src.main` generated JSON and HTML reports successfully.
-- Previously verified default fixture dataset: 244 total findings, including 17 critical. These counts were not revalidated as part of CORE-09.
-- Full Python 3.12 regression: **1,417 passed** (November 30, 2026).
+- Previously verified historical dataset: 244 total findings, including 17 critical. These report-wide counts were not revalidated for CORE-09 or CORE-10 and must not be treated as the current baseline.
+- CORE-09 historical verification: **1,417 passed** (November 30, 2026).
 - CORE-09: PR #12 merged into `main`, merge commit `62c8e2e`.
-- GitHub Actions: full regression PASS.
-- Post-merge validation on `main`: 1,417 passed; `git diff --check` clean.
+- CORE-09 GitHub Actions: PASS.
+- CORE-09 post-merge regression: **1,417 passed**; `git diff --check` clean.
+
+- CORE-10 implementation: PR #14 merged into `main`, merge commit `218060c`.
+- CORE-10 post-merge Python 3.12 regression: **1,425 passed** (December 6, 2026).
+- CORE-10 standard Nmap fixture: 3 findings, including 2 previously omitted known-host observations.
+- CORE-10 `git diff --check`: PASS.
 
 ---
 
