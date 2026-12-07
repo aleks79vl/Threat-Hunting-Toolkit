@@ -26,19 +26,58 @@ The project continues to evolve beyond the latest tagged release.
   - HTTP request and response metadata analysis.
   - JSON and HTML reporting integration.
 
+- **CORE-01–CORE-09 — Core Reliability and Security Improvements**
+  - HTTP header ingestion and pipeline routing corrections.
+  - HTML escaping and sensitive-data redaction.
+  - Event time preservation and deterministic risk scoring.
+  - Parser hardening and IOC matching correctness.
+  - Windows Event 4732 and 4688 semantic corrections.
+  - Implemented, tested, and merged into `main`.
+
+- **CORE-10 — Nmap Correlation Correctness**
+  - Preserved distinct critical ports detected on the same host.
+  - Preserved independent known-host and unknown-host findings.
+  - Preserved independent observations across different scan intervals.
+  - Restricted duplicate suppression to repeated references to the same SecurityEvent object.
+  - Preserved observation provenance without inventing exact event timestamps.
+  - Implementation merged in PR #14, commit `218060c`.
+  - Post-merge regression: 1,425 passed.
+  - Documentation closure pending.
+
+
 ## Current Development Focus
 
-**CORE-01 — HTTP Header Telemetry Improvements**
+**CORE-10 — Documentation Closure**
 
-- Nginx JSON request/response header support merged.
-- WAF/CDN request/response header support merged.
-- API Gateway request/response header support merged.
-- Remaining CORE-01 work is not yet marked complete.
+- Implementation completed and merged into `main`.
+- Implementation PR #14, merge commit `218060c`.
+- Full post-merge regression: 1,425 passed (December 6, 2026).
+- README, ROADMAP, and CHANGELOG synchronization in progress.
+- CORE-10 will be formally closed after the documentation PR is merged and the development records are updated.
+
+**Next Approved Stage — CORE-11: TShark Protocol Export**
+
+- Audit protocol-field extraction from TShark.
+- Investigate previously observed empty `_ws.col.Protocol` values in a 773-packet fixture.
+- Add field-completeness regression tests.
+- Preserve existing PCAP processing and reporting behavior.
+
+**Subsequent Core Stages**
+
+- CORE-12 — Web detection end-to-end coverage.
+- CORE-13 — Coverage, lint, type and dependency/security quality checks.
+- CORE-14 — Final core regression and compatibility verification.
+
+Future development blocks remain planned separately and are not part of CORE-11.
+
 
 ## Verified Development Baseline
 
 - **Python:** 3.12
-- **Automated tests:** 777 passed
+- **Automated tests:** 1,425 passed (December 6, 2026)
+- **Last verified main commit:** `218060c`
+- **Implementation milestone:** CORE-10, PR #14
+- **GitHub Actions:** PASS
 - **Execution model:** Local, configuration-driven telemetry analysis
 - **Reports:** JSON and HTML
 
@@ -145,6 +184,10 @@ These results describe the verified development baseline, not production perform
 
 # Block 26 — Planned
 
+**Planning status:** Future development block. This is not the
+currently active implementation stage. Work on this block remains
+subject to the approved development sequence and scope review.
+
 ## Threat Intelligence Enrichment
 
 **Scope:** Extend the existing IOC analysis capabilities of Threat Hunting Toolkit without introducing a continuously running threat intelligence platform.
@@ -201,7 +244,8 @@ The Toolkit is not intended to become an enterprise monitoring platform.
 
 ## Completion Checklist
 
-- [ ] Complete the remaining approved CORE-01 development tasks.
+- [ ] Complete the remaining approved CORE-11–CORE-14 tasks.
+- [ ] Complete CORE-10 documentation closure.
 - [ ] Resolve critical defects identified during final regression testing.
 - [ ] Verify that existing detection pipelines remain operational.
 - [ ] Verify cross-domain correlation and IOC matching functionality.

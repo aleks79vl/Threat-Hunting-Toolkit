@@ -10,7 +10,7 @@ Network traffic analysis uses TShark to extract structured telemetry from PCAP/P
 
 **Latest tagged release:** v3.7.0
 **Development status:** Active development
-**Automated tests:** 1,417 passed (November 30, 2026)
+**Automated tests:** 1,425 passed (December 6, 2026)
 
 ---
 
@@ -82,7 +82,7 @@ src/
 
 **Latest tagged release:** `v3.7.0` — July 23, 2026
 **Current development:** Unreleased
-**Automated tests:** 1,417 passed (November 30, 2026)
+**Automated tests:** 1,425 passed (December 6, 2026)
 
 Threat Hunting Toolkit is under active development. The current development branch includes improvements introduced after the v3.7.0 release.
 
@@ -128,9 +128,20 @@ Development since v3.7.0 includes:
 - Ordinary PowerShell process creation is treated as an observation, not proof of malicious execution or system compromise.
 - Preserved backward compatibility with existing Windows CSV telemetry.
 
+**Nmap Correlation — CORE-10**
+- Fixed Nmap correlation dropping distinct critical ports detected on the same host.
+- Preserved independent findings for known hosts exposing configured critical services and unknown hosts with or without critical services.
+- Preserved distinct observations of the same port across different observation intervals.
+- Prevented duplicate findings caused by repeated references to the same SecurityEvent object.
+- Preserved valid Nmap host/scan observation intervals without inventing exact event timestamps.
+- Added unit and XML-to-finding integration coverage for Nmap correlation.
+- Verified the default Nmap fixture: 3 findings, including 2 previously omitted known-host service observations.
+
+**Limitation:** Deduplication by SecurityEvent object identity applies only within a single pipeline execution. Persistent observation identifiers and cross-scan deduplication are not implemented.
+
 **Quality Assurance**
 - Expanded unit and integration test coverage.
-- Latest full regression 1,417 passed (November 30, 2026).
+- Latest full regression 1,425 passed (December 6, 2026).
 
 ### Verified Core Improvements
 
@@ -145,6 +156,7 @@ The following milestones have been completed and merged into the development bas
 - **CORE-07 — Parser Hardening & Input Integrity:** Stronger validation and handling of malformed or unexpected telemetry.
 - **CORE-08 — IOC Matching:** Improvements to indicator matching correctness and normalization.
 - **CORE-09 — Windows Event Semantics:** Corrected Windows group membership and process creation classifications, improving evidence-based detection accuracy.
+- **CORE-10 — Nmap Correlation Correctness:** Preserved distinct critical ports, independent known/unknown host findings, and observation provenance without merging separate Nmap observations.
 
 ### Development Approach
 
@@ -613,7 +625,7 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-The latest verified development baseline (November 30, 2026) completed with **1,417 tests passed** on Python 3.12.
+The latest verified development baseline (December 6, 2026) completed with **1,425 tests passed** on Python 3.12.
 
 ### Installation Notes
 
@@ -709,8 +721,8 @@ python -m pytest -v --tb=short
 
 ### Verified Test Baseline
 
-**Current development baseline (November 30, 2026): 1,417 passed.**
-The full regression suite was successfully executed on Python 3.12 against commit `62c8e2e`, corresponding to `origin/main` after the CORE-09 merge (PR #12).
+**Current development baseline (December 6, 2026): 1,425 passed.**
+The full regression suite was successfully executed on Python 3.12 against commit `218060c`, corresponding to `origin/main` after CORE-10 implementation PR #14.
 
 ### Test Coverage Areas
 
@@ -747,8 +759,8 @@ The following statistics reflect the verified development environment and the de
 |----------------------------|------------|
 | Latest Tagged Release      |   v3.7.0   |
 | Development Python Version |    3.12    |
-| Automated Tests            | 1,417                 |
-| Test Status                | 1,417 Passed |
+| Automated Tests            | 1,425                |
+| Test Status                | 1,425 Passed |
 | Report Formats             | JSON, HTML |
 
 ### Default Dataset — Analysis Results
