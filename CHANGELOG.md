@@ -17,6 +17,9 @@ The format is based on Keep a Changelog.
 - Added regression coverage for Windows Security Events 4732 and 4688, including positive, negative, and CSV-to-detector scenarios.
 - Added CORE-10 Nmap correlation regression tests covering distinct critical ports, known/unknown hosts, repeated event references, and independent observation intervals.
 - Added an XML-to-finding integration test for preservation of independent Nmap findings.
+- Added CORE-11 regression coverage for modern and historical TShark protocol column names, empty values, and column precedence.
+- Added a synthetic PCAP integration test validating DNS and TCP protocol extraction through the full TShark-to-NetworkEvent path.
+- Added a local sample-PCAP field-completeness integration test.
 
 ### Changed
 
@@ -37,6 +40,11 @@ The format is based on Keep a Changelog.
 - Restricted duplicate suppression to repeated references to the same event object within a pipeline execution.
 - Preserved valid observation intervals without assigning unsupported exact event timestamps.
 - Retained existing severity semantics for correlated unknown-host findings.
+- **CORE-11 — TShark Protocol Export:** Corrected protocol field extraction from `_ws.col.Protocol` to `_ws.col.protocol`.
+- Updated Wireshark CSV parsing to preserve compatibility with historical protocol column names.
+- Restored protocol information in normalized network events without changing existing detection algorithms.
+- Preserved unknown protocol values instead of inventing classifications.
+- Restored protocol-sensitive grouping of network observations.
 
 ### Verification
 
@@ -51,6 +59,17 @@ The format is based on Keep a Changelog.
 - CORE-10 post-merge Python 3.12 regression: **1,425 passed** (December 6, 2026).
 - CORE-10 standard Nmap fixture: 3 findings, including 2 previously omitted known-host observations.
 - CORE-10 `git diff --check`: PASS.
+
+- CORE-11 implementation: PR #16 merged into `main`, merge commit `10a50c5`.
+- CORE-11 implementation commit: `997811f`.
+- CORE-11 GitHub Actions: full regression check PASS.
+- CORE-11 post-merge Python 3.12 regression: **1,430 passed** (December 10, 2026).
+- Synthetic PCAP integration test: PASS.
+- Local sample PCAP: 773 packets processed, 773 protocol values populated.
+- Post-merge JSON and HTML report generation: PASS.
+- Verified default dataset: 276 total findings, 206 network findings, 17 critical findings.
+- Network finding increase (+31) attributed to protocol-sensitive grouping: +31 unusual ports, -2 repeated connections, +2 critical ports.
+- `git diff --check`: PASS.
 
 ---
 

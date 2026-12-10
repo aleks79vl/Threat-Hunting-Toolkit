@@ -42,41 +42,48 @@ The project continues to evolve beyond the latest tagged release.
   - Preserved observation provenance without inventing exact event timestamps.
   - Implementation merged in PR #14, commit `218060c`.
   - Post-merge regression: 1,425 passed.
-  - Documentation closure pending.
+  - Documentation PR #15 merged (`c05617e`).
+  - Formally completed on December 7, 2026.
+
+- **CORE-11 — TShark Protocol Export**
+  - Corrected TShark protocol export using `_ws.col.protocol`.
+  - Preserved legacy Wireshark CSV parsing compatibility.
+  - Added unit and synthetic PCAP integration tests.
+  - Verified protocol completeness on the 773-packet local sample.
+  - Confirmed the effects of restored protocol values on network finding grouping.
+  - Implementation PR #16 merged (`10a50c5`).
+  - Post-merge regression: 1,430 passed (December 10, 2026).
+  - Documentation update prepared in a separate PR; formal closure requires documentation merge and private roadmap synchronization.
 
 
 ## Current Development Focus
 
-**CORE-10 — Documentation Closure**
+**Latest Implemented Milestone — CORE-11: TShark Protocol Export**
+- Implementation merged into `main` through PR #16 (`10a50c5`).
+- Protocol extraction and CSV parsing correctness verified.
+- Synthetic PCAP integration coverage implemented.
+- Post-merge full regression: 1,430 passed.
+- Documentation synchronization and administrative closure follow the established development workflow.
 
-- Implementation completed and merged into `main`.
-- Implementation PR #14, merge commit `218060c`.
-- Full post-merge regression: 1,425 passed (December 6, 2026).
-- README, ROADMAP, and CHANGELOG synchronization in progress.
-- CORE-10 will be formally closed after the documentation PR is merged and the development records are updated.
+**Next Planned Stage — CORE-12: Web Detection End-to-End Coverage**
+- Audit the end-to-end coverage of declared Web Infrastructure detection capabilities.
+- Identify integration tests that begin with manually constructed events rather than actual source telemetry.
+- Add real-input-to-finding tests where coverage is missing.
+- Preserve existing detection behavior and backward compatibility.
 
-**Next Approved Stage — CORE-11: TShark Protocol Export**
-
-- Audit protocol-field extraction from TShark.
-- Investigate previously observed empty `_ws.col.Protocol` values in a 773-packet fixture.
-- Add field-completeness regression tests.
-- Preserve existing PCAP processing and reporting behavior.
+CORE-12 implementation must not begin before formal CORE-11 closure.
 
 **Subsequent Core Stages**
-
-- CORE-12 — Web detection end-to-end coverage.
 - CORE-13 — Coverage, lint, type and dependency/security quality checks.
 - CORE-14 — Final core regression and compatibility verification.
-
-Future development blocks remain planned separately and are not part of CORE-11.
 
 
 ## Verified Development Baseline
 
 - **Python:** 3.12
-- **Automated tests:** 1,425 passed (December 6, 2026)
-- **Last verified main commit:** `218060c`
-- **Implementation milestone:** CORE-10, PR #14
+- **Automated tests:** 1,430 passed (December 10, 2026)
+- **Last verified main commit:** `10a50c5`
+- **Implementation milestone:** CORE-11, PR #16
 - **GitHub Actions:** PASS
 - **Execution model:** Local, configuration-driven telemetry analysis
 - **Reports:** JSON and HTML
@@ -244,8 +251,8 @@ The Toolkit is not intended to become an enterprise monitoring platform.
 
 ## Completion Checklist
 
-- [ ] Complete the remaining approved CORE-11–CORE-14 tasks.
-- [ ] Complete CORE-10 documentation closure.
+- [ ] Complete the remaining approved CORE-12–CORE-14 tasks.
+- [x] Complete CORE-10 documentation closure (PR #15).
 - [ ] Resolve critical defects identified during final regression testing.
 - [ ] Verify that existing detection pipelines remain operational.
 - [ ] Verify cross-domain correlation and IOC matching functionality.
