@@ -10,7 +10,7 @@ Network traffic analysis uses TShark to extract structured telemetry from PCAP/P
 
 **Latest tagged release:** v3.7.0
 **Development status:** Active development
-**Automated tests:** 1,425 passed (December 6, 2026)
+**Automated tests:** 1,430 passed (December 10, 2026)
 
 ---
 
@@ -82,7 +82,7 @@ src/
 
 **Latest tagged release:** `v3.7.0` — July 23, 2026
 **Current development:** Unreleased
-**Automated tests:** 1,425 passed (December 6, 2026)
+**Automated tests:** 1,430 passed (December 10, 2026)
 
 Threat Hunting Toolkit is under active development. The current development branch includes improvements introduced after the v3.7.0 release.
 
@@ -139,9 +139,34 @@ Development since v3.7.0 includes:
 
 **Limitation:** Deduplication by SecurityEvent object identity applies only within a single pipeline execution. Persistent observation identifiers and cross-scan deduplication are not implemented.
 
+
+**TShark Protocol Export — CORE-11**
+- Corrected TShark protocol-field extraction by using `_ws.col.protocol` instead of `_ws.col.Protocol`.
+- Updated Wireshark CSV parsing to support the modern lowercase protocol column while preserving compatibility with historical CSV exports.
+- Preserved empty protocol values when protocol information is unavailable, without fabricating classifications.
+- Added positive, negative, boundary, and backward-compatibility regression tests.
+- Added a synthetic PCAP integration test covering DNS and TCP protocol extraction without requiring a locally stored capture.
+- Verified the complete PCAP-to-NetworkEvent path on the local 773-packet sample: 773/773 protocol values populated.
+
+**Detection Impact**
+Restored protocol values changed the verified default dataset:
+- Network findings: 175 → 206.
+- Total findings: 245 → 276.
+- Critical findings: unchanged at 17.
+The increase was attributed to protocol-sensitive grouping:
+- Unusual Destination Port: +31.
+- Repeated Network Connection: -2.
+- Critical Network Port: +2.
+These changes represent more accurate protocol-based observation grouping, not evidence of additional confirmed attacks.
+
+**Limitations**
+- The 773/773 completeness result applies to the verified local sample, not to every possible PCAP.
+- The local sample is not tracked in Git; the synthetic PCAP integration test provides reproducible coverage in the repository.
+- The displayed Wireshark protocol is not necessarily the transport-layer protocol.
+
 **Quality Assurance**
 - Expanded unit and integration test coverage.
-- Latest full regression 1,425 passed (December 6, 2026).
+- Latest full regression 1,430 passed (December 10, 2026).
 
 ### Verified Core Improvements
 
@@ -157,6 +182,7 @@ The following milestones have been completed and merged into the development bas
 - **CORE-08 — IOC Matching:** Improvements to indicator matching correctness and normalization.
 - **CORE-09 — Windows Event Semantics:** Corrected Windows group membership and process creation classifications, improving evidence-based detection accuracy.
 - **CORE-10 — Nmap Correlation Correctness:** Preserved distinct critical ports, independent known/unknown host findings, and observation provenance without merging separate Nmap observations.
+- **CORE-11 — TShark Protocol Export:** Restored protocol-field extraction, preserved historical CSV compatibility, and added synthetic PCAP integration coverage with verified field completeness.
 
 ### Development Approach
 
@@ -625,7 +651,7 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-The latest verified development baseline (December 6, 2026) completed with **1,425 tests passed** on Python 3.12.
+The latest verified development baseline (December 10, 2026) completed with **1,430 tests passed** on Python 3.12.
 
 ### Installation Notes
 
@@ -721,8 +747,9 @@ python -m pytest -v --tb=short
 
 ### Verified Test Baseline
 
-**Current development baseline (December 6, 2026): 1,425 passed.**
-The full regression suite was successfully executed on Python 3.12 against commit `218060c`, corresponding to `origin/main` after CORE-10 implementation PR #14.
+**Current development baseline (December 10, 2026): 1,430 passed.**
+
+The full regression suite was successfully executed on Python 3.12 against commit `10a50c5`, corresponding to `origin/main` after CORE-11 implementation PR #16.
 
 ### Test Coverage Areas
 
@@ -759,8 +786,8 @@ The following statistics reflect the verified development environment and the de
 |----------------------------|------------|
 | Latest Tagged Release      |   v3.7.0   |
 | Development Python Version |    3.12    |
-| Automated Tests            | 1,425                |
-| Test Status                | 1,425 Passed |
+| Automated Tests            | 1,430                |
+| Test Status                | 1,430 Passed |
 | Report Formats             | JSON, HTML |
 
 ### Default Dataset — Analysis Results
