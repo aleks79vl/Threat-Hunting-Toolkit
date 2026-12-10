@@ -99,6 +99,9 @@ def test_export_pcap_to_csv_preserves_epoch_field_configuration(
 
     assert exported_fields[0] == "frame.time_epoch"
 
+    assert "_ws.col.protocol" in exported_fields
+    assert "_ws.col.Protocol" not in exported_fields
+
     assert csv_file.exists()
     assert "1784202420.123456789" in csv_file.read_text(
         encoding="utf-8"

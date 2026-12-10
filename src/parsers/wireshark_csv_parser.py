@@ -26,7 +26,11 @@ def parse_wireshark_csv(file_path: str) -> list[NetworkEvent]:
                 dst_mac=row.get("eth.dst", ""),
                 src_ip=src_ip,
                 dst_ip=dst_ip,
-                protocol=row.get("_ws.col.Protocol", ""),
+                protocol=(
+                    row.get("_ws.col.protocol")
+                    or row.get("_ws.col.Protocol")
+                    or ""
+                ),
                 src_port=src_port,
                 dst_port=dst_port,
                 dns_query=row.get("dns.qry.name", ""),

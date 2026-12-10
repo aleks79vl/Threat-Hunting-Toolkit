@@ -13,7 +13,7 @@ PCAP_FIELDS = [
     "ip.dst",
     "ipv6.src",
     "ipv6.dst",
-    "_ws.col.Protocol",
+    "_ws.col.protocol",
     "tcp.srcport",
     "tcp.dstport",
     "udp.srcport",
