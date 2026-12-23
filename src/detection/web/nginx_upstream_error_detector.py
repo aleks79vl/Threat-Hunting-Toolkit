@@ -23,12 +23,19 @@ def detect_nginx_upstream_errors(
     findings = []
 
     for event in events:
-        if event.source != "nginx_error" or not event.upstream:
+        if event.source != "nginx_error":
             continue
 
         message = event.metadata.get("message", "").lower()
 
-        if any(marker in message for marker in TIMEOUT_MARKERS):
+        no_live_upstreams = "no live upstreams" in message
+
+        if not event.upstream and not no_live_upstreams:
+            continue
+
+        if event.upstream and any(
+            marker in message for marker in TIMEOUT_MARKERS
+        ):
             findings.append(
                 ThreatFinding(
                     title="Nginx Upstream Timeout Detected",
@@ -53,14 +60,22 @@ def detect_nginx_upstream_errors(
             marker in message
             for marker in CONNECTION_FAILURE_MARKERS
         ):
+            failure_description = (
+                (
+                    "Nginx could not establish or maintain a "
+                    f"connection to upstream service {event.upstream}."
+                )
+                if event.upstream
+                else (
+                    "Nginx reported no live upstream servers "
+                    "available for this request."
+                )
+            )
             findings.append(
                 ThreatFinding(
                     title="Nginx Upstream Connection Failure Detected",
                     severity="high",
-                    description=(
-                        "Nginx could not establish or maintain a "
-                        f"connection to upstream service {event.upstream}."
-                    ),
+                    description=failure_description,
                     source="Nginx Upstream Error Detector",
                     ip=event.client_ip,
                     hostname=event.virtual_host or event.host,

@@ -57,3 +57,26 @@ def test_ignores_error_without_upstream():
     findings = detect_nginx_upstream_errors([event])
 
     assert findings == []
+
+
+def test_detects_no_live_upstreams_without_upstream_address():
+    event = make_error_event(
+        "no live upstreams while connecting to upstream"
+    )
+    event.upstream = ""
+
+    findings = detect_nginx_upstream_errors([event])
+
+    assert len(findings) == 1
+
+    finding = findings[0]
+
+    assert finding.title == (
+        "Nginx Upstream Connection Failure Detected"
+    )
+    assert finding.severity == "high"
+    assert finding.source == "Nginx Upstream Error Detector"
+
+    assert "no live upstream servers" in (
+        finding.description.lower()
+    )

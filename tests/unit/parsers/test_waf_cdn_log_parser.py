@@ -765,3 +765,158 @@ def test_waf_quarantine_covers_other_rejection_reasons(
 
     assert malformed_record not in repr(quarantine)
     assert malformed_record not in repr(diagnostics)
+
+
+def test_waf_cdn_parser_normalizes_websocket_upgrade_headers(
+    tmp_path,
+):
+    import json
+
+    log_file = tmp_path / "waf_websocket_headers.jsonl"
+
+    header_cases = [
+        {"Upgrade": "WebSocket"},
+        {"uPgRaDe": " WEBSOCKET "},
+        {"upgrade": "h2c"},
+        {},
+    ]
+
+    records = [
+        {
+            "timestamp": f"2026-10-23T10:00:{index:02d}Z",
+            "client_ip": f"192.0.2.{10 + index}",
+            "method": "GET",
+            "path": "/socket",
+            "status_code": 101,
+            "host": "api.example.com",
+            "request_headers": headers,
+        }
+        for index, headers in enumerate(header_cases)
+    ]
+
+    log_file.write_text(
+        "".join(
+            json.dumps(record) + "\n"
+            for record in records
+        ),
+        encoding="utf-8",
+    )
+
+    events = parse_waf_cdn_log(str(log_file))
+
+    assert len(events) == 4
+    assert all(event.source == "waf_cdn" for event in events)
+
+    assert [
+        event.websocket_upgrade for event in events
+    ] == [
+        True,
+        True,
+        False,
+        False,
+    ]
+
+
+@pytest.mark.parametrize(
+    "invalid_port",
+    [
+        -1,
+        65536,
+        True,
+        False,
+        "80.0",
+        "65536",
+        "invalid",
+        [],
+        {},
+    ],
+)
+def test_waf_cdn_parser_rejects_invalid_server_port(
+    tmp_path,
+    invalid_port,
+):
+    log_file = tmp_path / "waf_invalid_server_port.jsonl"
+
+    record = {
+        "timestamp": "2026-10-23T10:00:00Z",
+        "client_ip": "192.0.2.10",
+        "method": "GET",
+        "path": "/socket",
+        "status_code": 101,
+        "host": "api.example.com",
+        "server_port": invalid_port,
+    }
+
+    log_file.write_text(
+        json.dumps(record) + "\n",
+        encoding="utf-8",
+    )
+
+    diagnostics = ParserDiagnostics(source="waf_cdn")
+
+    events = parse_waf_cdn_log(
+        str(log_file),
+        diagnostics=diagnostics,
+    )
+
+    assert events == []
+    assert diagnostics.read == 1
+    assert diagnostics.accepted == 0
+    assert diagnostics.rejected == 1
+    assert len(diagnostics.issues) == 1
+    assert (
+        diagnostics.issues[0].reason
+        == "invalid_server_port"
+    )
+
+
+@pytest.mark.parametrize(
+    ("input_port", "expected_port"),
+    [
+        (0, 0),
+        (80, 80),
+        (443, 443),
+        (65535, 65535),
+        ("0", 0),
+        ("80", 80),
+        ("443", 443),
+        ("65535", 65535),
+    ],
+)
+def test_waf_cdn_parser_accepts_valid_server_port(
+    tmp_path,
+    input_port,
+    expected_port,
+):
+    log_file = tmp_path / "waf_valid_server_port.jsonl"
+
+    record = {
+        "timestamp": "2026-10-23T10:00:00Z",
+        "client_ip": "192.0.2.10",
+        "method": "GET",
+        "path": "/socket",
+        "status_code": 101,
+        "host": "api.example.com",
+        "server_port": input_port,
+    }
+
+    log_file.write_text(
+        json.dumps(record) + "\n",
+        encoding="utf-8",
+    )
+
+    diagnostics = ParserDiagnostics(source="waf_cdn")
+
+    events = parse_waf_cdn_log(
+        str(log_file),
+        diagnostics=diagnostics,
+    )
+
+    assert len(events) == 1
+    assert events[0].source == "waf_cdn"
+    assert events[0].server_port == expected_port
+
+    assert diagnostics.read == 1
+    assert diagnostics.accepted == 1
+    assert diagnostics.rejected == 0
+    assert diagnostics.issues == []
