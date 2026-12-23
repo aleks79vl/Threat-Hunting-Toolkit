@@ -48,3 +48,26 @@ def test_ignores_normal_php_endpoint():
     )
 
     assert findings == []
+
+
+def test_detects_both_web_shell_path_and_command_execution():
+    event = make_event(
+        "/uploads/shell.phtml?cmd=whoami"
+    )
+
+    findings = detect_apache_web_shells([event])
+
+    assert len(findings) == 2
+
+    assert {
+        (finding.title, finding.severity)
+        for finding in findings
+    } == {
+        ("Potential Apache Web Shell Access", "high"),
+        ("Potential Web Shell Command Execution", "critical"),
+    }
+
+    assert all(
+        finding.source == "Apache Web Shell Detector"
+        for finding in findings
+    )

@@ -73,6 +73,28 @@ def parse_waf_cdn_log(
                     )
                 continue
 
+            port_value = data.get("server_port", 0)
+
+            if type(port_value) is int:
+                server_port = port_value
+            elif (
+                isinstance(port_value, str)
+                and port_value.isascii()
+                and port_value.isdecimal()
+            ):
+                server_port = int(port_value)
+            else:
+                server_port = None
+
+            if server_port is None or not 0 <= server_port <= 65535:
+                if diagnostics is not None:
+                    diagnostics.reject(
+                        line_number=line_number,
+                        reason="invalid_server_port",
+                        raw_record=raw_record,
+                    )
+                continue
+
             string_fields = (
                 "timestamp",
                 "client_ip",
@@ -148,6 +170,7 @@ def parse_waf_cdn_log(
                         "HTTP/1.1",
                     ),
                     host=data.get("host", ""),
+                    server_port=server_port,
                     virtual_host=data.get("host", ""),
                     request_id=data.get("request_id", ""),
                     trace_id=data.get("trace_id", ""),
@@ -171,6 +194,16 @@ def parse_waf_cdn_log(
                         }
                         if isinstance(data.get("response_headers"), dict)
                         else {}
+                    ),
+                    websocket_upgrade=(
+                        isinstance(data.get("request_headers"), dict)
+                        and any(
+                            isinstance(name, str)
+                            and isinstance(value, str)
+                            and name.lower() == "upgrade"
+                            and value.strip().lower() == "websocket"
+                            for name, value in data["request_headers"].items()
+                        )
                     ),
                     metadata={
                         "provider": data.get("provider", ""),

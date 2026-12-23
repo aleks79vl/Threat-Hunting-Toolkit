@@ -58,7 +58,6 @@ def detect_apache_web_shells(
                     ),
                 )
             )
-            continue
 
         if SUSPICIOUS_COMMAND_PARAMETER.search(event.path):
             findings.append(

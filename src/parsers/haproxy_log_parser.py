@@ -16,10 +16,17 @@ HAPROXY_HTTP_LOG_PATTERN = re.compile(
     r"(?P<status_code>\d{3})\s+"
     r"(?P<response_size>\d+)\s+"
     r"\S+\s+\S+\s+"
-    r"(?P<termination_state>\S+).*"
+    r"(?P<termination_state>\S+)"
+    r'(?P<pre_request_fields>[^"]*)'
     r"\"(?P<method>\S+)\s+"
     r"(?P<path>\S+)\s+"
     r"(?P<protocol>HTTP/\S+)\"$"
+)
+
+
+SESSION_ID_HASH_PATTERN = re.compile(
+    r"(?<!\S)session_id_hash="
+    r"(sha256:[0-9a-f]{64})(?=\s|$)"
 )
 
 
@@ -58,6 +65,19 @@ def parse_haproxy_http_log(
 
             data = match.groupdict()
 
+            session_hash_match = SESSION_ID_HASH_PATTERN.search(
+                data["pre_request_fields"]
+            )
+
+            metadata = {
+                "load_balancer": "haproxy",
+                "termination_state": data["termination_state"],
+            }
+
+            if session_hash_match:
+                metadata["session_id_hash"] = session_hash_match.group(1)
+
+
             sanitized_fields = redact_data({
                 "path": data["path"],
                 "raw_event": line.strip(),
@@ -85,12 +105,7 @@ def parse_haproxy_http_log(
                         data["timers"]
                     ),
                     raw_event=sanitized_fields["raw_event"],
-                    metadata={
-                        "load_balancer": "haproxy",
-                        "termination_state": data[
-                            "termination_state"
-                        ],
-                    },
+                    metadata=metadata,
                 )
             )
 
