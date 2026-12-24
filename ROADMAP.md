@@ -53,42 +53,50 @@ The project continues to evolve beyond the latest tagged release.
   - Confirmed the effects of restored protocol values on network finding grouping.
   - Implementation PR #16 merged (`10a50c5`).
   - Post-merge regression: 1,430 passed (December 10, 2026).
-  - Documentation update prepared in a separate PR; formal closure requires documentation merge and private roadmap synchronization.
+  - Documentation PR #17 merged. CORE-11 formally completed.
 
+- **CORE-12 — Web Detection Raw Log E2E Coverage & Hardening**
+  - Expanded raw-log-to-finding end-to-end detection coverage across Apache, Nginx, API Gateway, HAProxy, and WAF/CDN.
+  - Corrected five functional gaps affecting WebSocket metadata, server-port handling, Apache Web Shell findings, Nginx upstream failures, and HAProxy session affinity.
+  - Added positive and negative security regression scenarios, including SSRF.
+  - Implementation PR #18 merged into `main` (`34d3603`).
+  - Post-merge Python 3.12 regression: 1,484 passed.
+  - Documentation synchronization in progress; formal closure follows documentation merge and private roadmap update.
 
 ## Current Development Focus
 
-**Latest Implemented Milestone — CORE-11: TShark Protocol Export**
-- Implementation merged into `main` through PR #16 (`10a50c5`).
-- Protocol extraction and CSV parsing correctness verified.
-- Synthetic PCAP integration coverage implemented.
-- Post-merge full regression: 1,430 passed.
-- Documentation synchronization and administrative closure follow the established development workflow.
+**Latest Implemented Milestone — CORE-12: Web Detection Raw Log E2E Coverage & Hardening**
 
-**Next Planned Stage — CORE-12: Web Detection End-to-End Coverage**
-- Audit the end-to-end coverage of declared Web Infrastructure detection capabilities.
-- Identify integration tests that begin with manually constructed events rather than actual source telemetry.
-- Add real-input-to-finding tests where coverage is missing.
-- Preserve existing detection behavior and backward compatibility.
+- Implementation merged through PR #18 (`34d3603`).
+- Raw-log end-to-end coverage expanded across supported Web Infrastructure sources.
+- Five functional integration gaps corrected.
+- Post-merge regression: 1,484 passed.
+- Documentation PR and private roadmap synchronization remain the final closure steps.
 
-CORE-12 implementation must not begin before formal CORE-11 closure.
+**Next Planned Stage — CORE-13: Quality Gates**
 
-**Subsequent Core Stages**
-- CORE-13 — Coverage, lint, type and dependency/security quality checks.
-- CORE-14 — Final core regression and compatibility verification.
+- Introduce pytest line and branch coverage reporting.
+- Add lint and type checks.
+- Add dependency and security checks.
+- Establish measured baselines without arbitrary coverage thresholds.
 
+**Subsequent Stage — CORE-14: Final Core Regression**
+
+- Verify backward compatibility across existing detection pipelines.
+- Validate reporting and security-sensitive behavior.
+- Confirm the final Phase 0 acceptance criteria.
 
 ## Verified Development Baseline
 
 - **Python:** 3.12
-- **Automated tests:** 1,430 passed (December 10, 2026)
-- **Last verified main commit:** `10a50c5`
-- **Implementation milestone:** CORE-11, PR #16
-- **GitHub Actions:** PASS
+- **Automated tests:** 1,484 passed
+- **Last verified main commit:** `34d3603`
+- **Implementation milestone:** CORE-12, PR #18
+- **GitHub Actions:** CORE-12 CI status not independently recorded in this documentation review
 - **Execution model:** Local, configuration-driven telemetry analysis
 - **Reports:** JSON and HTML
 
-These results describe the verified development baseline, not production performance or compatibility across all environments.
+The verified regression results do not establish complete detection coverage or production readiness.
 
 ---
 
@@ -178,6 +186,21 @@ These results describe the verified development baseline, not production perform
 - Threat Intelligence + Web baseline matching
 - Deep Threat Intelligence enrichment deferred to Block 26
 
+### CORE-12 — Detection Validation and Hardening
+
+- Expanded raw-log-to-finding integration coverage for supported Web Infrastructure parsers and detectors.
+- WAF/CDN: preserved WebSocket Upgrade semantics and validated optional server-port metadata.
+- Apache: preserved independent High and Critical Web Shell detection signals.
+- Nginx: detected `no live upstreams` failures without requiring a specific backend address.
+- HAProxy: supported optional precomputed SHA-256 session hashes in the extended log format for session-affinity analysis.
+- SSRF: verified detection of internal URL targets from raw Nginx JSON logs.
+- Added positive, negative, and malformed-input regression coverage.
+
+**Security limitations:**
+- HAProxy session hashes must originate from trusted logging infrastructure; valid hash syntax alone does not prove authenticity.
+- Detection findings indicate observable suspicious behavior, not automatically confirmed exploitation or compromise.
+- Unsupported telemetry formats and attack variants are not considered validated.
+
 ### Definition of Done
 
 - Parsers, detectors and correlation pipeline integrated into `main.py`
@@ -251,7 +274,7 @@ The Toolkit is not intended to become an enterprise monitoring platform.
 
 ## Completion Checklist
 
-- [ ] Complete the remaining approved CORE-12–CORE-14 tasks.
+- [ ] Complete the remaining approved CORE-13 and CORE-14 tasks.
 - [x] Complete CORE-10 documentation closure (PR #15).
 - [ ] Resolve critical defects identified during final regression testing.
 - [ ] Verify that existing detection pipelines remain operational.

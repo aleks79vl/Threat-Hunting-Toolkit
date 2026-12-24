@@ -20,6 +20,9 @@ The format is based on Keep a Changelog.
 - Added CORE-11 regression coverage for modern and historical TShark protocol column names, empty values, and column precedence.
 - Added a synthetic PCAP integration test validating DNS and TCP protocol extraction through the full TShark-to-NetworkEvent path.
 - Added a local sample-PCAP field-completeness integration test.
+- Added CORE-12 Expanded raw-log end-to-end regression coverage across supported Web Infrastructure sources, including SSRF and session-affinity detection.
+- Added positive and negative security regression tests for WebSocket metadata, Apache Web Shell detection, Nginx upstream failures, and HAProxy session-hash handling.
+
 
 ### Changed
 
@@ -45,6 +48,10 @@ The format is based on Keep a Changelog.
 - Restored protocol information in normalized network events without changing existing detection algorithms.
 - Preserved unknown protocol values instead of inventing classifications.
 - Restored protocol-sensitive grouping of network observations.
+- **CORE-12 — Web Detection Hardening:** Corrected WAF/CDN WebSocket Upgrade and server-port parsing.
+- Preserved independent Apache Web Shell findings, including Critical command-execution indicators.
+- Enabled Nginx `no live upstreams` detection without a specific upstream address.
+- Extended HAProxy parsing to accept validated, precomputed SHA-256 session hashes from the supported extended log format.
 
 ### Verification
 
@@ -70,6 +77,12 @@ The format is based on Keep a Changelog.
 - Verified default dataset: 276 total findings, 206 network findings, 17 critical findings.
 - Network finding increase (+31) attributed to protocol-sensitive grouping: +31 unusual ports, -2 repeated connections, +2 critical ports.
 - `git diff --check`: PASS.
+
+- CORE-12 implementation: PR #18 merged into `main`, merge commit `34d3603`.
+- CORE-12 post-merge Python 3.12 regression: **1,484 passed** (December 24, 2026).
+- Test suite increased by 54 tests relative to the CORE-11 baseline of 1,430.
+- `git diff --check`: PASS.
+- HAProxy session-hash handling requires trusted upstream telemetry; a valid hash format alone does not authenticate its origin.
 
 ---
 
