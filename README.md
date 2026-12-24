@@ -10,7 +10,7 @@ Network traffic analysis uses TShark to extract structured telemetry from PCAP/P
 
 **Latest tagged release:** v3.7.0
 **Development status:** Active development
-**Automated tests:** 1,430 passed (December 10, 2026)
+**Automated tests:** 1,484 passed (December 24, 2026)
 
 ---
 
@@ -82,7 +82,7 @@ src/
 
 **Latest tagged release:** `v3.7.0` — July 23, 2026
 **Current development:** Unreleased
-**Automated tests:** 1,430 passed (December 10, 2026)
+**Automated tests:** 1,484 passed (December 24, 2026)
 
 Threat Hunting Toolkit is under active development. The current development branch includes improvements introduced after the v3.7.0 release.
 
@@ -164,9 +164,32 @@ These changes represent more accurate protocol-based observation grouping, not e
 - The local sample is not tracked in Git; the synthetic PCAP integration test provides reproducible coverage in the repository.
 - The displayed Wireshark protocol is not necessarily the transport-layer protocol.
 
+**Web Detection Raw Log E2E — CORE-12**
+
+- Expanded end-to-end coverage from raw web logs through parsers, normalized events, production detectors, and threat findings.
+- Validated detection paths across Apache, Nginx, API Gateway, HAProxy, and WAF/CDN telemetry.
+- Corrected WAF/CDN WebSocket Upgrade parsing and added validated optional server-port handling.
+- Preserved independent High and Critical Apache Web Shell findings when both indicators occur in one request.
+- Corrected Nginx detection of `no live upstreams` without a specific upstream address.
+- Extended HAProxy parsing to support explicitly supplied SHA-256 session hashes for session-affinity analysis.
+- Added positive, negative, malformed-input, and regression scenarios, including SSRF detection from raw Nginx JSON logs.
+
+**Verification**
+
+- Implementation PR #18 merged into `main`.
+- Merge commit: `34d3603`.
+- Post-merge Python 3.12 regression: **1,484 passed** (December 23, 2026).
+- Test suite increased from 1,430 to 1,484 tests.
+
+**Limitations**
+
+- HAProxy session-affinity analysis requires a precomputed session hash supplied by trusted logging infrastructure. Hash format validation does not establish source authenticity.
+- Detection findings represent observed indicators and do not automatically confirm exploitation or compromise.
+- Test results do not establish complete coverage of every attack variant or telemetry format.
+
 **Quality Assurance**
 - Expanded unit and integration test coverage.
-- Latest full regression 1,430 passed (December 10, 2026).
+- Latest full regression 1,484 passed (December 24, 2026).
 
 ### Verified Core Improvements
 
@@ -183,6 +206,7 @@ The following milestones have been completed and merged into the development bas
 - **CORE-09 — Windows Event Semantics:** Corrected Windows group membership and process creation classifications, improving evidence-based detection accuracy.
 - **CORE-10 — Nmap Correlation Correctness:** Preserved distinct critical ports, independent known/unknown host findings, and observation provenance without merging separate Nmap observations.
 - **CORE-11 — TShark Protocol Export:** Restored protocol-field extraction, preserved historical CSV compatibility, and added synthetic PCAP integration coverage with verified field completeness.
+- **CORE-12 — Web Detection Raw Log E2E Coverage & Hardening:** Expanded end-to-end testing from raw web logs through parsers, normalized events, production detectors, and threat findings across Apache, Nginx, API Gateway, HAProxy, and WAF/CDN. Resolved five functional integration gaps, strengthened security regression coverage, and verified 1,484 passing tests after implementation PR #18 was merged into `main` (merge commit `34d3603`).
 
 ### Development Approach
 
@@ -651,7 +675,7 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-The latest verified development baseline (December 10, 2026) completed with **1,430 tests passed** on Python 3.12.
+The latest verified development baseline (December 24, 2026) completed with **1,484 tests passed** on Python 3.12.
 
 ### Installation Notes
 
@@ -666,7 +690,9 @@ The latest verified development baseline (December 10, 2026) completed with **1,
 
 ## Quick Start
 
-Threat Hunting Toolkit can be executed using the default application configuration and the included sample telemetry.
+These finding counts were last verified during CORE-11.
+CORE-12 confirmed the full automated regression suite but did
+not independently revalidate the default dataset finding counts.
 
 ### Run the Toolkit
 
@@ -686,10 +712,10 @@ The following output was verified using the default fixture dataset:
 Threat Hunting Report generated successfully.
 JSON output file: reports/threat_report.json
 HTML output file: reports/threat_report.html
-Total findings: 244
+Total findings: 276
 Critical findings: 17
 Network events parsed: 773
-Network findings: 175
+Network findings: 206
 Linux events parsed: 13
 Linux findings: 14
 Physical events parsed: 5
@@ -747,9 +773,9 @@ python -m pytest -v --tb=short
 
 ### Verified Test Baseline
 
-**Current development baseline (December 10, 2026): 1,430 passed.**
+**Current development baseline (December 24, 2026): 1,484 passed.**
 
-The full regression suite was successfully executed on Python 3.12 against commit `10a50c5`, corresponding to `origin/main` after CORE-11 implementation PR #16.
+The full regression suite was successfully executed on Python 3.12 against commit `34d3603`, corresponding to `origin/main` after CORE-12 implementation PR #18.
 
 ### Test Coverage Areas
 
@@ -786,18 +812,21 @@ The following statistics reflect the verified development environment and the de
 |----------------------------|------------|
 | Latest Tagged Release      |   v3.7.0   |
 | Development Python Version |    3.12    |
-| Automated Tests            | 1,430                |
-| Test Status                | 1,430 Passed |
+| Automated Tests            | 1,484                |
+| Test Status                | 1,484 Passed |
 | Report Formats             | JSON, HTML |
 
-### Default Dataset — Analysis Results
+### Default Dataset — Last Verified Analysis Results (CORE-11)
+These finding counts were last verified during CORE-11.
+CORE-12 confirmed the full automated regression suite but did
+not independently revalidate the default dataset finding counts.
 
 |            Metric             |  Value  |
 |-------------------------------|---------|
-| Total Findings                |   244   |
+| Total Findings                |   276   |
 | Critical Findings             |    17   |
 | Network Events Parsed         |   773   |
-| Network Findings              |   175   |
+| Network Findings              |   206   |
 | Linux Events Parsed           |    13   |
 | Linux Findings                |    14   |
 | Physical Events Parsed        |     5   |
