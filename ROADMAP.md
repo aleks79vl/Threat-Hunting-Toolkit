@@ -61,7 +61,7 @@ The project continues to evolve beyond the latest tagged release.
   - Added positive and negative security regression scenarios, including SSRF.
   - Implementation PR #18 merged into `main` (`34d3603`).
   - Post-merge Python 3.12 regression: 1,484 passed.
-  - Documentation synchronization in progress; formal closure follows documentation merge and private roadmap update.
+  - Documentation PR #19 merged into `main`; public documentation updated.
 
 ## Current Development Focus
 
@@ -71,7 +71,7 @@ The project continues to evolve beyond the latest tagged release.
 - Raw-log end-to-end coverage expanded across supported Web Infrastructure sources.
 - Five functional integration gaps corrected.
 - Post-merge regression: 1,484 passed.
-- Documentation PR and private roadmap synchronization remain the final closure steps.
+- CORE-12 implementation and public documentation merged; CORE-13 is the next planned stage.
 
 **Next Planned Stage — CORE-13: Quality Gates**
 
